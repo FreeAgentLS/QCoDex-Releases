@@ -8,7 +8,7 @@
 #include <QtQml/qqmlregistration.h>
 
 namespace qcodex::desktop {
-    // Read-only path adaptation for the shared, in-scene file picker.
+    // Read-only path adaptation shared by the native file/folder pickers.
     class LocalFiles : public QObject {
         Q_OBJECT
         QML_NAMED_ELEMENT(LocalFiles)

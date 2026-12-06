@@ -76,6 +76,8 @@ namespace qcodex::exporting {
         bool allow_missing_textures = false;
         /// @brief 将只能保持参考姿态的网格作为无蒙皮几何导出，并报告实际限制。
         bool allow_reference_pose = false;
+        /// @brief Preserve validated linear skin weights when game-only auxiliary blending cannot be represented.
+        bool allow_linear_skinning = true;
         /// @brief 模型依赖的完整来源选择；不按名称或候选顺序隐式消歧。
         std::vector<asset::AssetRef> dependency_selections;
     };

@@ -141,7 +141,16 @@ namespace qcodex::exporting {
                     mesh.surface_index = mesh.material_slot = index;
                     output.model.meshes.push_back(std::move(mesh));
                     auto &fields = source.native_export->meshes[m];
-                    native.meshes.push_back({{}, std::move(fields.uv_layers), std::move(fields.color_layers)});
+                    asset::MeshSourceData merged_fields{{}, std::move(fields.uv_layers), std::move(fields.color_layers)};
+                    // Keep raw auxiliary evidence on the corresponding mesh.
+                    // Other native fields (rigid indices, tangent vectors) are
+                    // in the original part's coordinates and cannot be copied
+                    // as if they described the placed/merged surface.
+                    for (const auto &property : fields.properties) {
+                        if (property.name == "first_record_high_u16")
+                            merged_fields.properties.push_back(property);
+                    }
+                    native.meshes.push_back(std::move(merged_fields));
                 }
             }
             output.model.lods.push_back({0, 0, static_cast<std::uint32_t>(output.model.meshes.size()), {}});
@@ -178,6 +187,7 @@ namespace qcodex::exporting {
                 return false;
             }
             prepared.documents.push_back(std::move(input.documents.front()));
+            prepared.warnings.insert(prepared.warnings.end(), input.warnings.begin(), input.warnings.end());
         }
 
         std::string stem;
@@ -239,6 +249,9 @@ namespace qcodex::exporting {
                 }
             }
         }
+        const auto warnings = localization::render_all(prepared.warnings, "en");
+        if (!transaction->manifest(glz::obj{"schema", "qcodex.assembly-cast/1", "warnings", warnings}, failure))
+            return false;
         std::filesystem::path published;
         if (!prepared.verify(failure) || !assembly.verify(failure) || !transaction->publish(false, published, failure)) {
             return false;

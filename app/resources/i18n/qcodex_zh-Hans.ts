@@ -29866,5 +29866,7 @@ Usage: QCoDex [ui|providers|probe-source|inspect-source|localize|--help|--versio
     <message id="message.update.invalid_release_list"><source>Could not read the GitHub release list.</source><translation>无法解析 GitHub 发布列表。</translation></message>
     <message id="message.update.unmatched_archive"><source>The selected ZIP does not match an available update in the official release list.</source><translation>所选 ZIP 与官方发布列表中的可用更新包不匹配。</translation></message>
     <message id="message.update.invalid_download_address"><source>GitHub did not return a valid download address (HTTP %1).</source><translation>GitHub 未返回有效的下载地址（HTTP %1）。</translation></message>
+    <message id="message.configuration.allow_linear_skinning"><source>Compatible skinning (preserve weights; omit game-only auxiliary blending)</source><translation>兼容蒙皮（保留权重，忽略游戏专用辅助混合）</translation></message>
+    <message id="message.model.exported_linear_skinning"><source>Linear bone weights were preserved. Game-only auxiliary weight blending is not reproduced; native fields remain attached to the model.</source><translation>已保留线性骨骼权重；游戏专用辅助权重混合未复现，原始数据随模型保留。</translation></message>
 </context>
 </TS>

@@ -28,6 +28,7 @@ namespace qcodex::exporting {
             {"mip", static_cast<std::uint64_t>(value.image.mip)},
             {"allow_missing_textures", value.allow_missing_textures},
             {"allow_reference_pose", value.allow_reference_pose},
+            {"allow_linear_skinning", value.allow_linear_skinning},
             {"dependency_selections", std::move(dependencies)}};
         return true;
     }
@@ -63,6 +64,11 @@ namespace qcodex::exporting {
                 localization::message("message.configuration.geometry"),
                 FieldType::boolean,
                 false));
+            fields.push_back(field("allow_linear_skinning",
+                localization::message("message.configuration.allow_linear_skinning"),
+                localization::message("message.configuration.geometry"),
+                FieldType::boolean,
+                true));
             texture_fields(fields);
             dependency_field(fields);
             return result;
@@ -90,6 +96,7 @@ namespace qcodex::exporting {
                 values["texture_format"].get_string() == "png" ? TextureFormat::png : TextureFormat::dds;
             result.allow_missing_textures = values["allow_missing_textures"].get<bool>();
             result.allow_reference_pose = values["allow_reference_pose"].get<bool>();
+            result.allow_linear_skinning = values["allow_linear_skinning"].get<bool>();
             ImageConfiguration image;
             const auto q = values["quality"].get<std::string>();
             image.quality = q == "local_highest" ? ImageQuality::local_highest

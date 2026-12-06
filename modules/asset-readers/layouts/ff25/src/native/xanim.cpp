@@ -4,6 +4,8 @@
 #include "../name_exchange_rules.hpp"
 #include <algorithm>
 #include <map>
+#define XXH_INLINE_ALL
+#include <xxhash.h>
 
 namespace qcodex::asset_readers::ff25::native::xanim {
     bool header_layout(fastfile::ByteSpan bytes, std::size_t &shift, diagnostics::Failure &failure) {
@@ -477,7 +479,24 @@ namespace qcodex::asset_readers::ff25::native {
                 std::string text;
                 if (diagnostics::Failure text_failure; graph.script_string(*owner, keys[n], text, text_failure)) {
                     animation.identifiers[n] = std::move(text);
-                } else if (text_failure.code != "script_string_missing") {
+                } else if (text_failure.code == "script_string_missing") {
+                    // Control events are essential for DCC hand release/regrip.
+                    // A known spelling is admitted only by the full script hash;
+                    // never guess an event from a clip/weapon name or timestamp.
+                    constexpr std::array prefixes = {"ik_in_start_", "ik_in_end_", "ik_out_start_", "ik_out_end_",
+                        "fingers_in_start_", "fingers_in_end_", "fingers_out_start_", "fingers_out_end_"};
+                    constexpr std::array suffixes = {"left_hand", "right_hand", "left_hand_mover", "right_hand_mover"};
+                    for (const auto *prefix : prefixes) for (const auto *suffix : suffixes) {
+                        const auto candidate = std::string(prefix) + suffix;
+                        if (XXH3_64bits_withSeed(candidate.data(), candidate.size(), 0x100000001b3ull) == keys[n])
+                            animation.identifiers[n] = candidate;
+                    }
+                    constexpr std::array other_controls = {"gesture_blend_in", "gesture_blend_out_start",
+                        "gesture_blend_out_end", "end"};
+                    for (const std::string_view candidate : other_controls)
+                        if (XXH3_64bits_withSeed(candidate.data(), candidate.size(), 0x100000001b3ull) == keys[n])
+                            animation.identifiers[n] = std::string(candidate);
+                } else {
                     failure = std::move(text_failure);
                     return false;
                 }

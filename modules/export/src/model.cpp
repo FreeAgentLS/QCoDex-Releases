@@ -82,6 +82,23 @@ namespace qcodex::exporting::detail {
         }
         ModelExport result;
         const auto prepare_lod = [&](asset::SourceModel &source, diagnostics::Failure &failure) {
+            if (config.allow_linear_skinning && !config.allow_reference_pose) {
+                for (auto &mesh : source.model.meshes) {
+                    if (mesh.skin && mesh.skin->reference_pose_only &&
+                        mesh.skin->reference_pose_only->reason == "auxiliary_weight_blend") {
+                        if (!source.model.skeleton) {
+                            failure = {"invalid_export", "Linear skinning requires the original model skeleton"};
+                            return false;
+                        }
+                        if (!mesh.skin->validate(mesh.positions.size(), source.model.skeleton->bones.size(), failure))
+                            return false;
+                        const auto warning = localization::message("message.model.exported_linear_skinning");
+                        if (std::ranges::find(result.warnings, warning) == result.warnings.end())
+                            result.warnings.push_back(warning);
+                        mesh.skin->reference_pose_only.reset();
+                    }
+                }
+            }
             if (config.allow_reference_pose) {
                 if (!source.model.validate(failure)) {
                     return false;

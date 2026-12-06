@@ -547,7 +547,7 @@ namespace qcodex::asset_readers::ff25::native::geometry {
             weight_bytes = declared;
         }
         if (weight_bytes) {
-            operation_output = asset::DeformationRestriction{"unsupported_deformation",
+            operation_output = asset::DeformationRestriction{"auxiliary_weight_blend",
                 qcodex::localization::message(
                     "message.geometry.iw_ff25_auxiliary_weight_blend_deformation_is_unproven_retain_the_original_reference_pose")};
             return true;

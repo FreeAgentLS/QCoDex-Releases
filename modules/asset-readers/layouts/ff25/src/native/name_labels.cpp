@@ -2,6 +2,7 @@
 #include <qcodex/localization/message.hpp>
 #include <qcodex/diagnostics/cancellation.hpp>
 #include "name_labels.hpp"
+#include "bone_vocabulary.hpp"
 #include <charconv>
 #include "fastfile/asset_directory.hpp"
 #include "../name_exchange_rules.hpp"
@@ -16,6 +17,7 @@ namespace qcodex::asset_readers::ff25::native {
         struct Labels {
             std::vector<names::IDictionary::LookupKey> keys;
             std::vector<std::optional<std::string> *> targets;
+            std::vector<std::optional<std::uint64_t>> bone_keys;
             std::vector<asset::LabelBaseline> baseline;
             void add(std::string_view text,
                 std::optional<std::string> &target,
@@ -39,8 +41,13 @@ namespace qcodex::asset_readers::ff25::native {
                 baseline.back().key = key & 0x7fffffffffffffff;
                 keys.push_back({location.kind == asset::LabelKind::bone ? "bone" : "asset", *baseline.back().key});
                 targets.push_back(&target);
+                bone_keys.push_back(location.kind == asset::LabelKind::bone
+                        ? std::optional<std::uint64_t>(key) : std::nullopt);
             }
             void bone(std::string_view identifier, std::optional<std::string> &name, std::uint32_t index) {
+                if (!name || name->empty() || *name == identifier) {
+                    if (auto known = known_bone_name(identifier)) name = std::move(known);
+                }
                 add(identifier, name, {asset::LabelKind::bone, index}, true);
             }
             void skeleton(asset::SkeletonData &value) {
@@ -81,6 +88,8 @@ namespace qcodex::asset_readers::ff25::native {
                 }
                 for (std::size_t n = 0; n < targets.size(); ++n) {
                     if (snapshot.names[n] && !snapshot.names[n]->name.empty()) {
+                        if (bone_keys[n] && name_exchange::bone_hash(snapshot.names[n]->name) != *bone_keys[n])
+                            continue;
                         *targets[n] = snapshot.names[n]->name;
                     }
                 }
